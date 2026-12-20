@@ -1,0 +1,28 @@
+project:
+  name: AI Video Forensics
+  version: 0.1.0
+
+input:
+  allowed_extensions: [".mp4", ".avi", ".mov", ".mkv", ".webm"]
+  max_file_size_mb: 1024
+
+sampling:
+  mode: uniform
+  target_fps: 2
+  max_frames: 240
+
+models:
+  huggingface_repo: shikra99/deepforensics-model
+  xception_checkpoint: models/deepfake/xception_best.pth
+  f3net_checkpoint: models/deepfake/f3net_best.pth
+  device: auto
+
+analysis:
+  # Keep null until calibrated on a held-out validation set.
+  suspicious_threshold: null
+  aggregation: mean
+
+evidence:
+  hash_algorithm: sha256
+  preserve_original: true
+  preprocessing_restoration: false
