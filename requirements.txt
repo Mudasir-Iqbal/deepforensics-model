@@ -15,3 +15,5 @@ efficientnet_pytorch>=0.7.1
 kornia>=0.7
 reportlab>=4.0
 pytest>=8.0
+gradio==5.23.1
+pandas>=2.0
