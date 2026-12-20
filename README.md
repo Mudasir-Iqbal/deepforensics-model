@@ -1,93 +1,62 @@
 # AI Video Forensics
 
-Investigator-facing video screening built around the existing DeepfakeBench Xception and F3Net checkpoints.
+Kaggle-GPU-first investigator-facing video screening using the existing DeepfakeBench Xception and F3Net checkpoints. This repository does not train models from scratch.
 
-## Implemented
+## Kaggle is the only supported execution workflow
 
-- Video validation, metadata extraction, frame sampling and SHA-256 evidence hashing.
-- DeepfakeBench Xception/F3Net adapter using the pinned upstream source layout.
-- Strict checkpoint loading with PyTorch weights-only deserialization.
-- DeepfakeBench five-point face alignment wrapper using the required 81-point dlib predictor.
-- Frame-level Xception and F3Net class-1 scores, mean ensemble score and timestamped JSON output.
-- Grad-CAM implementation targeting the verified notebook layer, `backbone.conv4.pointwise`.
-- Input integrity and model limitations are recorded in the output.
+Open the notebook [07_kaggle_video_forensics.ipynb](notebooks/07_kaggle_video_forensics.ipynb) in Kaggle.
 
-## Important interpretation limits
+Before running:
+1. Set the Kaggle Notebook accelerator to **GPU**.
+2. Turn **Internet** on.
+3. Attach a Kaggle Dataset containing the test video using **Add Input**.
+4. Add a Kaggle Secret named `HF_TOKEN` containing a Hugging Face read token with access to the gated model repository `shikra99/deepforensics-model`.
+5. Run the notebook cells from top to bottom.
 
-The upstream detector code computes `softmax(logits)[:, 1]`. The class-1 score is therefore reported without calling it a fake probability because the label mapping for these particular checkpoint files has not yet been independently verified. It is also not a calibrated probability.
+The notebook clones this repository and the pinned DeepfakeBench source, downloads the existing model checkpoints and ImageNet backbone from Hugging Face, verifies the landmark predictor SHA-256, runs inference on the Kaggle GPU, and saves results under `/kaggle/working/forensics_output/`.
 
-Xception and F3Net are face-focused deepfake detectors. They do not identify arbitrary background/object edits. Grad-CAM shows model activation, not exact manipulated pixels or proof. Suspicious scores are review candidates only. Reports are investigative aids, not claims of court admissibility.
+## Outputs
 
-## Colab runner
+- JSON analysis with video metadata, SHA-256, frame-level scores and timestamps.
+- Xception and F3Net Grad-CAM evidence images with original/overlay and zoom comparison.
+- PDF forensic screening report.
+- Console logs showing device, model loading, and processed frame counts.
 
-Open [notebooks/07_run_video_forensics.ipynb](notebooks/07_run_video_forensics.ipynb) in Colab. It clones the pinned DeepfakeBench source, downloads the existing checkpoints and backbone from this Hugging Face repository, verifies the 81-point landmark predictor, and runs the CLI. Edit the video path cell before running the analysis. Because this model repository is gated, add an HF_TOKEN secret in Colab (Secrets panel) if downloads return 401/403.
+## Models and interpretation
 
-## Setup
+The pipeline loads:
+- `xception_best.pth`
+- `f3net_best.pth`
+- `xception-b5690688.pth` (ImageNet Xception backbone)
 
-Python 3.10–3.12 is recommended. Install the dependencies:
+The detector implementation is pinned to DeepfakeBench commit `f188b1c105465e2e5377eb536a95022ae0e4522d`. Checkpoints are loaded with strict state-dictionary matching.
 
-```bash
-pip install -r requirements.txt
-```
+The upstream detectors return `softmax(logits)[:, 1]`. Until the class-to-label mapping for these checkpoint files is independently verified, the output is called a **class-1 score**, not a fake probability. It is also not a calibrated probability.
 
-The code expects:
-- DeepfakeBench checkout at commit `f188b1c105465e2e5377eb536a95022ae0e4522d` (or a source-compatible checkout).
-- Xception ImageNet backbone file `xception-b5690688.pth`.
-- User's trained `xception_best.pth` and `f3net_best.pth` checkpoints.
-- DeepfakeBench `shape_predictor_81_face_landmarks.dat` in its `preprocessing/dlib_tools` folder.
+Xception and F3Net are face-focused deepfake detectors. They do not identify arbitrary background/object edits. Grad-CAM shows model activation, not exact manipulated pixels. Suspicious scores are review candidates only. Reports are investigative aids, not claims of court admissibility.
 
-Download and hash-verify the landmark predictor:
+## Technical safeguards
 
-```bash
-python -m src.assets.download_landmark_predictor
-```
+- Original input video is not modified.
+- No deblurring, denoising, generative upscaling, or restoration is applied before inference.
+- Input video validation, metadata capture, and SHA-256 hashing are included.
+- The face aligner uses DeepfakeBench's five-point alignment and its 81-point dlib predictor.
+- Grad-CAM evidence is generated for the highest ensemble-scoring sampled face frame.
 
-Download model weights from the project's Hugging Face repository:
+## Repository layout
 
-```bash
-hf download shikra99/deepforensics-model xception_best.pth --local-dir models/deepfake
-hf download shikra99/deepforensics-model f3net_best.pth --local-dir models/deepfake
-hf download shikra99/deepforensics-model xception-b5690688.pth --local-dir models/deepfake
-```
-
-## Commands
-
-Inspect and hash a video without inference:
-
-```bash
-python -m src.cli inspect path/to/video.mp4 --output outputs/inspection.json
-```
-
-Run face-focused screening (replace paths with actual locations):
-
-```bash
-python -m src.cli analyze path/to/video.mp4 \
-  --deepfakebench-root /content/DeepfakeBench \
-  --predictor-path /content/DeepfakeBench/preprocessing/dlib_tools/shape_predictor_81_face_landmarks.dat \
-  --backbone-path models/deepfake/xception-b5690688.pth \
-  --xception-checkpoint models/deepfake/xception_best.pth \
-  --f3net-checkpoint models/deepfake/f3net_best.pth \
-  --max-frames 64 \
-  --output outputs/video_analysis.json
-```
-
-The analyzer does not apply deblurring, denoising, generative upscaling or restoration before inference. It does not alter the original video.
-
-## Repository map
-
-- `configs/`: minimal detector configs from the pinned DeepfakeBench YAMLs.
-- `src/detection/`: model loading and score aggregation.
-- `src/preprocessing/`: face alignment.
-- `src/pipeline.py`: video inference and frame-level result manifest.
+- `configs/`: minimal Xception and F3Net detector configurations based on the pinned upstream YAML files.
+- `src/detection/`: DeepfakeBench model loading and score aggregation.
+- `src/preprocessing/`: aligned face extraction.
+- `src/pipeline.py`: sampled video inference and evidence generation.
 - `src/explainability/`: Grad-CAM.
-- `src/temporal_analysis/`: suspicious interval grouping.
-- `src/reporting/`: evidence manifest.
-- `tests/`: deterministic utility tests.
+- `src/reporting/`: JSON evidence manifest and PDF report.
+- `notebooks/07_kaggle_video_forensics.ipynb`: Kaggle GPU runner.
 
-## Still required before a forensic-grade release
+## Still to validate before stronger forensic claims
 
-- Run the new CLI end-to-end in the user's Colab environment and compare outputs with the existing verification notebook.
-- Verify the class-1 label mapping from checkpoint training labels.
-- Validate thresholds/calibration on held-out real and manipulated datasets.
-- Validate Grad-CAM outputs visually and against independent annotations.
-- Add investigator-reviewed audio/lip-sync analysis, general editing localization and PDF report export in later phases.
+- End-to-end run in the user's Kaggle GPU session and comparison against the prior verification notebook.
+- Class index label semantics from the original checkpoint training labels.
+- Threshold calibration and performance on held-out real/manipulated datasets.
+- Grad-CAM visual quality and agreement with independent annotations.
+- General object/background editing localization and audio-video lip-sync are separate future modules.
