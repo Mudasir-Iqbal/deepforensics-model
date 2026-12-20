@@ -20,7 +20,7 @@ Xception and F3Net are face-focused deepfake detectors. They do not identify arb
 
 ## Colab runner
 
-Open [notebooks/07_run_video_forensics.ipynb](notebooks/07_run_video_forensics.ipynb) in Colab. It clones the pinned DeepfakeBench source, downloads the existing checkpoints and backbone from this Hugging Face repository, verifies the 81-point landmark predictor, and runs the CLI. Edit the video path cell before running the analysis.
+Open [notebooks/07_run_video_forensics.ipynb](notebooks/07_run_video_forensics.ipynb) in Colab. It clones the pinned DeepfakeBench source, downloads the existing checkpoints and backbone from this Hugging Face repository, verifies the 81-point landmark predictor, and runs the CLI. Edit the video path cell before running the analysis. Because this model repository is gated, add an HF_TOKEN secret in Colab (Secrets panel) if downloads return 401/403.
 
 ## Setup
 
