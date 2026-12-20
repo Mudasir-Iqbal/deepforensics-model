@@ -65,8 +65,11 @@ def main():
     f3net = build_detector("f3net", f_cfg, args.f3net_checkpoint,
                            args.deepfakebench_root, device)
     aligner = DeepfakeBenchFaceAligner(args.deepfakebench_root, args.predictor_path)
+    output = Path(args.output)
+    evidence_dir = output.with_suffix("").with_name(output.stem + "_evidence")
     result = analyze_video(args.video, xception, f3net, aligner,
-                           max_frames=args.max_frames, device=device)
+                           max_frames=args.max_frames, device=device,
+                           evidence_dir=evidence_dir)
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
