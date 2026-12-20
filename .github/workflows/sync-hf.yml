@@ -21,8 +21,18 @@ jobs:
           python - <<'EOF'
           import os
           from huggingface_hub import HfApi
+          from huggingface_hub.utils import EntryNotFoundError
 
           api = HfApi(token=os.environ["HF_TOKEN"])
+          try:
+              api.delete_file(
+                  path_in_repo="notebooks/07_run_video_forensics.ipynb",
+                  repo_id="shikra99/deepforensics-model",
+                  repo_type="model",
+                  commit_message="Remove obsolete Colab notebook; Kaggle-only runtime"
+              )
+          except EntryNotFoundError:
+              pass
           api.upload_folder(
               folder_path=".",
               repo_id="shikra99/deepforensics-model",
