@@ -41,7 +41,7 @@ Xception and F3Net are face-focused deepfake detectors. They do not identify arb
 - No deblurring, denoising, generative upscaling, or restoration is applied before inference.
 - Input video validation, metadata capture, and SHA-256 hashing are included.
 - The face aligner uses DeepfakeBench's five-point alignment and its 81-point dlib predictor.
-- Grad-CAM evidence is generated for the highest ensemble-scoring sampled face frame.
+- Grad-CAM evidence is generated for the highest ensemble-scoring sampled face frame.\n- Temporal review intervals use a within-video percentile to prioritize frames for human review; they are not calibrated or validated manipulation decisions.
 
 ## Repository layout
 
