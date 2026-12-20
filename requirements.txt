@@ -1,0 +1,10 @@
+numpy>=1.26
+opencv-python-headless>=4.9
+Pillow>=10.0
+PyYAML>=6.0
+tqdm>=4.66
+huggingface_hub>=0.24
+torch>=2.2
+torchvision>=0.17
+reportlab>=4.0
+pytest>=8.0
