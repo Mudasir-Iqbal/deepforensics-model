@@ -58,7 +58,7 @@ def create_pdf_report(result: dict, output_path: str | Path) -> Path:
         ["Metric", "Value"],
         ["Frames sampled / scored", f"{sampling.get('sampled_frames','N/A')} / {sampling.get('scored_frames','N/A')}"],
         ["No-face / read-failure frames", f"{sampling.get('no_face_frames','N/A')} / {sampling.get('frame_read_failures','N/A')}"],
-        ["Face detection coverage", f"{_fmt(sampling.get('face_detection_coverage'), 1) if sampling.get('face_detection_coverage') is not None else 'N/A'}" + ("% " if sampling.get("face_detection_coverage") is not None else "")],
+        ["Face detection coverage", f"{_fmt(sampling.get('face_detection_coverage') * 100, 1) if sampling.get('face_detection_coverage') is not None else 'N/A'}" + ("% " if sampling.get("face_detection_coverage") is not None else "")],
         ["Mean ensemble class-1 score", _fmt(summary.get("mean_ensemble_class_1_score"))],
         ["Maximum ensemble class-1 score", _fmt(summary.get("max_ensemble_class_1_score"))],
         ["Highest-score timestamp", f"{_fmt(summary.get('highest_score_timestamp_seconds'), 3)} seconds"],
