@@ -1,8 +1,17 @@
-# TEMPLATE ONLY. Replace with the exact training-time DeepfakeBench YAML.
-model:
-  name: f3net
-  checkpoint: models/deepfake/f3net_best.pth
+# DeepfakeBench F3Net settings from SCLBD/DeepfakeBench commit
+# f188b1c105465e2e5377eb536a95022ae0e4522d. Resolve paths at runtime.
+model_name: f3net
+backbone_name: xception
+pretrained: models/deepfake/xception-b5690688.pth
+backbone_config:
+  mode: original
   num_classes: 2
-  resolution: 256
-  class_mapping: null
-  training_config_verified: false
+  inc: 3
+  dropout: 0.5
+loss_func: cross_entropy
+resolution: 256
+mean: [0.5, 0.5, 0.5]
+std: [0.5, 0.5, 0.5]
+# Upstream returns softmax(logits)[:, 1]; label semantics for this checkpoint
+# are not independently verified. Report as class_1_score, not fake probability.
+class_1_semantics: unverified
