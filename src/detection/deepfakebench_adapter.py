@@ -1,6 +1,6 @@
 """Load pinned DeepfakeBench Xception/F3Net implementations and checkpoints."""
 from __future__ import annotations
-import importlib, sys, types
+import importlib, subprocess, sys, types
 from pathlib import Path
 from typing import Any
 import torch
@@ -13,6 +13,20 @@ def _import_detector_classes(deepfakebench_root):
     training, detectors_dir = root / "training", root / "training" / "detectors"
     if not training.is_dir() or not detectors_dir.is_dir():
         raise FileNotFoundError(f"Expected DeepfakeBench training/detectors under {root}")
+    expected_commit = "f188b1c105465e2e5377eb536a95022ae0e4522d"
+    try:
+        actual_commit = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True,
+            stderr=subprocess.STDOUT
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise DetectorConfigurationError(
+            "DeepfakeBench must be a git checkout so its source revision can be verified."
+        ) from exc
+    if actual_commit != expected_commit:
+        raise DetectorConfigurationError(
+            f"DeepfakeBench commit mismatch: expected {expected_commit}, got {actual_commit}"
+        )
     for entry in (str(root), str(training)):
         if entry not in sys.path:
             sys.path.insert(0, entry)
