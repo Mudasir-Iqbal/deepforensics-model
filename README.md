@@ -63,3 +63,10 @@ Xception and F3Net are face-focused deepfake detectors. They do not identify arb
 - Threshold calibration and performance on held-out real/manipulated datasets.
 - Grad-CAM visual quality and agreement with independent annotations.
 - General object/background editing localization and audio-video lip-sync are separate future modules.
+
+
+## Interactive Kaggle UI
+
+The Kaggle notebook now launches a Gradio browser interface on the Kaggle GPU session. Upload a video in the UI, run Xception + F3Net inference, inspect relative temporal review intervals and Grad-CAM evidence, and download the PDF, CSV, and JSON outputs.
+
+Open [notebooks/07_kaggle_video_forensics.ipynb](notebooks/07_kaggle_video_forensics.ipynb) in Kaggle and run all cells. The notebook prints a temporary Gradio public URL after model loading. Keep the Kaggle session running while using that URL; it expires when the session stops. The UI does not move inference to Render or another service.
