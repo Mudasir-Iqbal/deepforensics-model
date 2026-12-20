@@ -18,8 +18,10 @@ The notebook clones this repository and the pinned DeepfakeBench source, downloa
 ## Outputs
 
 - JSON analysis with video metadata, SHA-256, frame-level scores and timestamps.
+- CSV export of every sampled frame's model scores and processing status.
+- Relative within-video review-priority intervals and an ensemble score timeline (not a validated fake/real threshold).
 - Xception and F3Net Grad-CAM evidence images with original/overlay and zoom comparison.
-- PDF forensic screening report.
+- PDF screening report with temporal intervals, score timeline, face-detection coverage, and larger evidence figures.
 - Console logs showing device, model loading, and processed frame counts.
 
 ## Models and interpretation
@@ -41,7 +43,8 @@ Xception and F3Net are face-focused deepfake detectors. They do not identify arb
 - No deblurring, denoising, generative upscaling, or restoration is applied before inference.
 - Input video validation, metadata capture, and SHA-256 hashing are included.
 - The face aligner uses DeepfakeBench's five-point alignment and its 81-point dlib predictor.
-- Grad-CAM evidence is generated for the highest ensemble-scoring sampled face frame.\n- Temporal review intervals use a within-video percentile to prioritize frames for human review; they are not calibrated or validated manipulation decisions.
+- Grad-CAM evidence is generated for the highest ensemble-scoring sampled face frame.
+- Temporal review intervals use a within-video percentile to prioritize frames for human review; they are not calibrated or validated manipulation decisions.
 
 ## Repository layout
 
