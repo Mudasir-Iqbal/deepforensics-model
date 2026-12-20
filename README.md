@@ -18,6 +18,10 @@ The upstream detector code computes `softmax(logits)[:, 1]`. The class-1 score i
 
 Xception and F3Net are face-focused deepfake detectors. They do not identify arbitrary background/object edits. Grad-CAM shows model activation, not exact manipulated pixels or proof. Suspicious scores are review candidates only. Reports are investigative aids, not claims of court admissibility.
 
+## Colab runner
+
+Open [notebooks/07_run_video_forensics.ipynb](notebooks/07_run_video_forensics.ipynb) in Colab. It clones the pinned DeepfakeBench source, downloads the existing checkpoints and backbone from this Hugging Face repository, verifies the 81-point landmark predictor, and runs the CLI. Edit the video path cell before running the analysis.
+
 ## Setup
 
 Python 3.10–3.12 is recommended. Install the dependencies:
