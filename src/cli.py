@@ -11,7 +11,7 @@ from src.utils.validation import validate_video
 from src.reporting.evidence_manifest import build_manifest
 from src.detection.deepfakebench_adapter import build_detector
 from src.preprocessing.face_extractor import DeepfakeBenchFaceAligner
-from src.pipeline import analyze_video
+from src.pipeline import analyze_video, export_frame_scores_csv
 from src.reporting.pdf_report import create_pdf_report
 
 
@@ -43,6 +43,7 @@ def main():
     analyze.add_argument("--max-frames", type=int, default=64)
     analyze.add_argument("--output", default="outputs/video_analysis.json")
     analyze.add_argument("--pdf-report", default="outputs/video_analysis_report.pdf")
+    analyze.add_argument("--csv-output", default="outputs/frame_scores.csv")
 
     args = parser.parse_args()
     if args.command == "inspect":
@@ -78,6 +79,8 @@ def main():
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result["summary"], indent=2))
     print(f"Analysis JSON saved: {output.resolve()}")
+    csv_path = export_frame_scores_csv(result, args.csv_output)
+    print(f"Frame scores CSV saved: {csv_path.resolve()}")
     pdf_path = create_pdf_report(result, args.pdf_report)
     print(f"PDF report saved: {pdf_path.resolve()}")
 
