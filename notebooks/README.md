@@ -1,13 +1,9 @@
-# Colab notebooks
+# Notebooks
 
-Keep exploratory notebooks here after they are cleaned and made reproducible.
+## 07_kaggle_video_forensics.ipynb
 
-Recommended order:
-1. Environment and pinned DeepfakeBench checkout
-2. Checkpoint integrity and strict load verification
-3. Face alignment and preprocessing parity
-4. Video inference and frame-level scores
-5. Grad-CAM validation
-6. Held-out evidence evaluation
+The only supported runtime notebook. Run it in Kaggle with a GPU accelerator and Internet enabled. Attach the input video as a Kaggle Dataset and configure the `HF_TOKEN` Kaggle Secret for the gated Hugging Face model repository.
 
-Do not commit access tokens, private datasets, or generated checkpoint binaries.
+It downloads the existing Xception/F3Net checkpoints, runs face-focused inference, produces Grad-CAM images, and writes JSON + PDF reports to `/kaggle/working/forensics_output/`.
+
+No Colab workflow is maintained.
