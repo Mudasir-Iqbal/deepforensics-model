@@ -1,0 +1,8 @@
+# TEMPLATE ONLY. Replace with the exact training-time DeepfakeBench YAML.
+model:
+  name: f3net
+  checkpoint: models/deepfake/f3net_best.pth
+  num_classes: 2
+  resolution: 256
+  class_mapping: null
+  training_config_verified: false
