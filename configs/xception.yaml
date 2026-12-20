@@ -1,0 +1,9 @@
+# TEMPLATE ONLY. Replace with the exact training-time DeepfakeBench YAML.
+# Do not treat these values as verified model configuration.
+model:
+  name: xception
+  checkpoint: models/deepfake/xception_best.pth
+  num_classes: 2
+  resolution: 256
+  class_mapping: null
+  training_config_verified: false
