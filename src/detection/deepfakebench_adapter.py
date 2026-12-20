@@ -17,13 +17,13 @@ def _import_detector_classes(deepfakebench_root):
         if entry not in sys.path:
             sys.path.insert(0, entry)
     from metrics.registry import DETECTOR
-    package = sys.modules.get("detectors")
-    if package is None or not getattr(package, "__path__", None):
-        package = types.ModuleType("detectors")
-        package.__path__ = [str(detectors_dir)]
-        package.__package__ = "detectors"
-        package.DETECTOR = DETECTOR
-        sys.modules["detectors"] = package
+    # Match the verified notebook workaround and avoid importing optional
+    # DeepfakeBench detector modules (for example SlowFast) unnecessarily.
+    package = types.ModuleType("detectors")
+    package.__path__ = [str(detectors_dir)]
+    package.__package__ = "detectors"
+    package.DETECTOR = DETECTOR
+    sys.modules["detectors"] = package
     xd = importlib.import_module("detectors.xception_detector")
     fd = importlib.import_module("detectors.f3net_detector")
     return {"xception": xd.XceptionDetector, "f3net": fd.F3netDetector}
